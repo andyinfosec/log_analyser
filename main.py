@@ -16,6 +16,8 @@ extraction_patterns ={
     "SUCCESS":r"Accepted password for (\S+) from (\d{1,3}(?:\.\d{1,3}){3})"
 }
 
+threshold = 5
+
 events = Counter()
 ip_count = Counter()
 
@@ -54,13 +56,24 @@ def failed_ip(ip_count):
     for ip, count in ip_count.items():
         print(f"{ip}: {count} failed attempts")
 
-                    
+
+def brute_force_attempt(ip_count, thresehold):
+    for ip, count in sorted(ip_count.items(), key=lambda item: item[1], reverse = True):
+    
+            if count <= 4:
+                print(f"LOW: {count} Failed attempts from {ip}")
+            elif count > 4 and count  <= 19:
+                print(f"MEDIUM: {count} Failed attempts from {ip}")
+            elif count > 19 and count <= 50:
+                print(f"HIGH: {count} Failed attempts from {ip}")
+            else:
+                print(f"CRITICAL: {count} Failed attempts from {ip}")
+                   
 
     
 
         
 analyse_log()
-failed_ip(ip_count)
-
+brute_force_attempt(ip_count, threshold)
 
 # Failed password for invalid user cisco from 103.99.0.122 port 50890 ssh2
