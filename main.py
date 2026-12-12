@@ -17,6 +17,7 @@ extraction_patterns ={
 }
 
 events = Counter()
+ip_count = Counter()
 
 def analyse_log():
 
@@ -44,14 +45,22 @@ def analyse_log():
                     username = match.group(1)
                     ip_address = match.group(2)
 
-                    status = event
-                
-                    print(f"{status}: {username} from {ip_address}")
+                    if event == "FAILED":
+                        ip_count[ip_address] += 1
+
+        return ip_count
+
+def failed_ip(ip_count):
+    for ip, count in ip_count.items():
+        print(f"{ip}: {count} failed attempts")
+
+                    
 
     
 
         
 analyse_log()
+failed_ip(ip_count)
 
 
 # Failed password for invalid user cisco from 103.99.0.122 port 50890 ssh2
