@@ -1,4 +1,4 @@
-from collections import Counter
+from collections import Counter, defaultdict
 import re
 
 # Defines what events are being searched for
@@ -16,10 +16,9 @@ extraction_patterns ={
     "SUCCESS":r"Accepted password for (\S+) from (\d{1,3}(?:\.\d{1,3}){3})"
 }
 
-threshold = 5
-
 events = Counter()
 ip_count = Counter()
+user_attempts = defaultdict(Counter)
 
 def analyse_log():
 
@@ -31,9 +30,6 @@ def analyse_log():
 
                 if re.search(pattern, line):
                     events[event] += 1
-
-        print("===== EVENTS SUMMARY =====")
-        print(events)
 
         file.seek(0)
 
@@ -49,7 +45,8 @@ def analyse_log():
 
                     if event == "FAILED":
                         ip_count[ip_address] += 1
-
+                        user_attempts[ip_address][username] += 1
+                        
         return ip_count
 
 def failed_ip(ip_count):
@@ -57,7 +54,7 @@ def failed_ip(ip_count):
         print(f"{ip}: {count} failed attempts")
 
 
-def brute_force_attempt(ip_count, thresehold):
+def brute_force_attempt(ip_count):
     for ip, count in sorted(ip_count.items(), key=lambda item: item[1], reverse = True):
     
             if count <= 4:
@@ -68,12 +65,19 @@ def brute_force_attempt(ip_count, thresehold):
                 print(f"HIGH: {count} Failed attempts from {ip}")
             else:
                 print(f"CRITICAL: {count} Failed attempts from {ip}")
-                   
+    print("\n")
+
+def user_analysis(user_attempts):
+    for ip, usernames in user_attempts.items():
+         if len(usernames) >= 5:
+                print(f"Warning: {ip} has attempted login from {len(usernames)} different usernames")
+                for username, count in usernames.most_common():
+                    print(f"    {username}: {count} failed attempts")
+                print("\n")
 
     
-
-        
+                         
 analyse_log()
-brute_force_attempt(ip_count, threshold)
+brute_force_attempt(ip_count)
+user_analysis(user_attempts)
 
-# Failed password for invalid user cisco from 103.99.0.122 port 50890 ssh2
